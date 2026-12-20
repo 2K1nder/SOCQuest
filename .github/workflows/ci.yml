@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SOC_PORT: "8788"
+      COMPOSE_PROJECT_NAME: socquest_ci
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Validate mission fixtures
+        run: npm test
+      - name: Build frontend and start lab
+        run: |
+          docker compose up -d --build
+          curl -fsS --retry 20 --retry-all-errors --retry-delay 2 http://127.0.0.1:8788/api/state -o /dev/null
+          curl -fsS http://127.0.0.1:8788/app.js -o /dev/null
+      - name: Check grading, retries and XP with PostgreSQL
+        run: TEST_LAB=1 npm test
+      - if: failure()
+        run: docker compose logs --tail 50 app
+      - if: always()
+        run: docker compose down -v

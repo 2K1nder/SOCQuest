@@ -1,0 +1,82 @@
+{
+  "id": "shell",
+  "name": "Suspicious PowerShell",
+  "difficulty": "Medium",
+  "xp": 250,
+  "host": "OPS-22",
+  "brief": "An endpoint rule fired during a scheduled inventory job. Find the parent of the PowerShell process linked to the unapproved destination.",
+  "events": [
+    [
+      "03:10:20",
+      "Sysmon 1",
+      "inventory.exe → powershell.exe PID=224 approved job"
+    ],
+    [
+      "03:11:21",
+      "Sysmon 3",
+      "PID=224 → 10.1.1.9:443 inventory service"
+    ],
+    [
+      "03:12:22",
+      "Sysmon 1",
+      "WINWORD.EXE → powershell.exe PID=902 user=lia"
+    ],
+    [
+      "03:13:23",
+      "Sysmon 11",
+      "PID=224 created inventory.csv"
+    ],
+    [
+      "03:14:24",
+      "Sysmon 3",
+      "PID=902 → 198.51.100.26:443 unapproved"
+    ],
+    [
+      "03:15:25",
+      "Firewall",
+      "OPS-22 → 10.1.1.1 NTP 48 B"
+    ]
+  ],
+  "evidence": [
+    2,
+    4
+  ],
+  "technique": "T1059.001",
+  "label": "PowerShell",
+  "question": "Which executable launched the suspicious child?",
+  "answer": "WINWORD.EXE",
+  "actions": [
+    "Allow all signed tools",
+    "Stop the inventory server",
+    "Contain OPS-22 and collect the process tree"
+  ],
+  "correct": 2,
+  "explanation": "PID 902 connects the document process to unusual egress. The inventory job uses a different process.",
+  "interview": [
+    "What makes a process ID a weak long-term correlation key?",
+    "PIDs can be reused. Prefer ProcessGuid, host and a bounded time window."
+  ],
+  "flows": [
+    {
+      "event": 1,
+      "peer": "10.1.1.9",
+      "protocol": "HTTPS",
+      "sent": 22000,
+      "received": 300
+    },
+    {
+      "event": 4,
+      "peer": "198.51.100.26",
+      "protocol": "HTTPS",
+      "sent": 1400,
+      "received": 38000
+    },
+    {
+      "event": 5,
+      "peer": "10.1.1.1",
+      "protocol": "NTP",
+      "sent": 48,
+      "received": 48
+    }
+  ]
+}

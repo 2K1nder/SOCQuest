@@ -1,0 +1,83 @@
+{
+  "id": "insider",
+  "name": "Insider Threat",
+  "difficulty": "Medium",
+  "xp": 300,
+  "host": "FS-03",
+  "brief": "A contractor may be collecting payroll files. Identify the account reading the share outside its role. Map the collection technique.",
+  "events": [
+    [
+      "04:10:20",
+      "Windows 5140",
+      "user=backup share=Payroll approved"
+    ],
+    [
+      "04:11:21",
+      "IAM",
+      "tom contractor scope=Design only. No payroll exception."
+    ],
+    [
+      "04:12:22",
+      "Windows 5145",
+      "user=tom share=Payroll target=staff.xlsx access=ReadData"
+    ],
+    [
+      "04:13:23",
+      "Windows 4663",
+      "user=backup object=payroll.zip ReadData"
+    ],
+    [
+      "04:14:24",
+      "File audit",
+      "user=tom Payroll read complete 184 files 391 MB"
+    ],
+    [
+      "04:15:25",
+      "Firewall",
+      "FS-03 → backup LAN 2 GB"
+    ]
+  ],
+  "evidence": [
+    1,
+    2,
+    4
+  ],
+  "technique": "T1039",
+  "label": "Data from Network Shared Drive",
+  "question": "Which account exceeded its approved scope?",
+  "answer": "tom",
+  "actions": [
+    "Accuse the contractor publicly",
+    "Preserve access records and escalate to the data owner",
+    "Delete the share"
+  ],
+  "correct": 1,
+  "explanation": "Role information, share access and completed reads support a scope violation. Intent and external transfer remain unknown.",
+  "interview": [
+    "Does a share access check prove a file was copied?",
+    "No. Correlate it with actual reads, endpoint artifacts and destination telemetry."
+  ],
+  "flows": [
+    {
+      "event": 2,
+      "peer": "DESIGN-09",
+      "protocol": "SMB",
+      "sent": 82000,
+      "received": 640
+    },
+    {
+      "event": 4,
+      "peer": "DESIGN-09",
+      "protocol": "SMB",
+      "sent": 391000000,
+      "received": 98200
+    },
+    {
+      "event": 5,
+      "peer": "backup",
+      "protocol": "SMB",
+      "sent": 2000000000,
+      "received": 240000
+    }
+  ]
+}

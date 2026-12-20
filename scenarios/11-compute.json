@@ -1,0 +1,71 @@
+{
+  "id": "compute",
+  "name": "Compute Cost Spike",
+  "xp": 350,
+  "host": "GPU-07",
+  "difficulty": "Medium",
+  "brief": "Compute costs spiked. Determine whether the high utilization matches assigned work.",
+  "events": [
+    [
+      "10:58:00",
+      "Scheduler",
+      "render job J60 ends 11:00. Node reserved for rendering only"
+    ],
+    [
+      "10:59:00",
+      "Metrics",
+      "J60 GPU 98% at 10:59"
+    ],
+    [
+      "11:00:00",
+      "Scheduler",
+      "11:00 job J60 completed"
+    ],
+    [
+      "11:01:00",
+      "EDR",
+      "unscheduled process PID=718 GPU 99% after J60"
+    ],
+    [
+      "11:02:00",
+      "Proxy",
+      "PID=718 → pool.example persistent stream"
+    ],
+    [
+      "11:03:00",
+      "Workload audit",
+      "PID=718 submitted mining shares accepted by pool.example"
+    ]
+  ],
+  "flows": [
+    {
+      "event": 4,
+      "peer": "pool.example",
+      "protocol": "TLS",
+      "sent": 45600,
+      "received": 18000
+    }
+  ],
+  "evidence": [
+    0,
+    2,
+    3,
+    4,
+    5
+  ],
+  "technique": "T1496.001",
+  "label": "Compute Hijacking",
+  "question": "Which PID used compute after the scheduled job?",
+  "answer": "718",
+  "actions": [
+    "Delete the rendering queue",
+    "Suspend the unauthorized workload and inspect deployment history",
+    "Add GPU capacity"
+  ],
+  "correct": 1,
+  "explanation": "Sustained utilization alone is ambiguous. Accepted shares link the unscheduled process to mining after rendering ended.",
+  "interview": [
+    "What distinguishes mining from normal GPU use?",
+    "Correlate scheduler ownership, process activity, destination and workload evidence."
+  ]
+}

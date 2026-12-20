@@ -1,0 +1,5 @@
+node_modules/
+static/*.js
+static/*.css
+.env
+__pycache__/

@@ -1,0 +1,82 @@
+{
+  "id": "token",
+  "name": "Delegated Access Incident",
+  "xp": 600,
+  "host": "IDP-03",
+  "difficulty": "Hard",
+  "brief": "Investigate a third-party app flagged by the identity team. Find the token confirmed stolen, excluding ordinary renewals.",
+  "events": [
+    [
+      "13:10:22",
+      "OAuth",
+      "Atlas issued renewal ref=A17 to managed device"
+    ],
+    [
+      "13:11:22",
+      "OAuth",
+      "Notes issued ref=B91 to FIN-07"
+    ],
+    [
+      "13:12:22",
+      "EDR",
+      "FIN-07 unauthorized export of Notes token ref=B91 by unrelated process"
+    ],
+    [
+      "13:13:22",
+      "Proxy",
+      "FIN-07 → relay.example outbound transfer metadata only"
+    ],
+    [
+      "13:14:22",
+      "API audit",
+      "ref=A17 accepted on original device"
+    ],
+    [
+      "13:15:22",
+      "API audit",
+      "ref=B91 accepted from unknown device 203.0.113.71"
+    ],
+    [
+      "13:16:22",
+      "Identity",
+      "Notes owner confirms no additional device or delegation"
+    ]
+  ],
+  "flows": [
+    {
+      "event": 3,
+      "peer": "relay.example",
+      "protocol": "HTTPS",
+      "sent": 4140,
+      "received": 250
+    },
+    {
+      "event": 5,
+      "peer": "203.0.113.71",
+      "protocol": "HTTPS",
+      "sent": 68000,
+      "received": 840
+    }
+  ],
+  "evidence": [
+    1,
+    2,
+    5,
+    6
+  ],
+  "technique": "T1528",
+  "label": "Steal Application Access Token",
+  "question": "What token reference was exported and used elsewhere?",
+  "answer": "B91",
+  "actions": [
+    "Revoke B91 and related grants, contain FIN-07 and review API access",
+    "Revoke A17 only",
+    "Dismiss all successful API calls"
+  ],
+  "correct": 0,
+  "explanation": "Issuance, unauthorized export, subsequent use and owner confirmation align on B91. Proxy metadata cannot prove what was sent.",
+  "interview": [
+    "Why might resetting a password be insufficient?",
+    "Review the lifetime and revocation behavior of app tokens, grants and sessions, then verify access stopped."
+  ]
+}

@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${SOC_PASSWORD:-local_training}
+      POSTGRES_DB: quest
+    volumes:
+      - progress:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "quest"]
+      interval: 3s
+      retries: 30
+  app:
+    build: .
+    environment:
+      PGPASSWORD: ${SOC_PASSWORD:-local_training}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${SOC_PORT:-8787}:8000"
+    volumes:
+      - ./scenarios:/app/scenarios:ro
+volumes:
+  progress:

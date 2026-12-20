@@ -1,0 +1,69 @@
+{
+  "id": "account",
+  "name": "Unknown Local Account",
+  "xp": 125,
+  "host": "HR-04",
+  "difficulty": "Easy",
+  "brief": "An endpoint received two accounts during maintenance. Identify the unapproved creation.",
+  "events": [
+    [
+      "07:10:22",
+      "Change desk",
+      "CH-19 permits local user patchsvc only"
+    ],
+    [
+      "07:11:22",
+      "Windows 4720",
+      "target=patchsvc actor=ops"
+    ],
+    [
+      "07:12:22",
+      "Windows 4720",
+      "target=desk-temp actor=lia"
+    ],
+    [
+      "07:13:22",
+      "IAM",
+      "lia denies creating desk-temp"
+    ],
+    [
+      "07:14:22",
+      "Windows 4624",
+      "user=patchsvc type=5"
+    ],
+    [
+      "07:15:22",
+      "Firewall",
+      "HR-04 → updates.example approved patch"
+    ]
+  ],
+  "flows": [
+    {
+      "event": 5,
+      "peer": "updates.example",
+      "protocol": "HTTPS",
+      "sent": 780,
+      "received": 250000
+    }
+  ],
+  "evidence": [
+    0,
+    2,
+    3
+  ],
+  "technique": "T1136.001",
+  "label": "Local Account",
+  "question": "Which new local username lacks approval?",
+  "answer": "desk-temp",
+  "actions": [
+    "Disable the unapproved account and investigate the creator",
+    "Remove the approved patch account",
+    "Ignore all maintenance alerts"
+  ],
+  "correct": 0,
+  "explanation": "The change ticket authorizes patchsvc only. The other creation and creator denial require investigation.",
+  "interview": [
+    "How do you separate approved provisioning from abuse?",
+    "Compare the creator, target, host and time against the exact change scope. Confirm directly with the owner."
+  ]
+}

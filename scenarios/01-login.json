@@ -1,0 +1,77 @@
+{
+  "id": "login",
+  "name": "Suspicious Login",
+  "difficulty": "Easy",
+  "xp": 100,
+  "host": "VPN-01",
+  "brief": "A remote session opened outside office hours. Identify the source of the unauthorized successful login and connect it to the user statement.",
+  "events": [
+    [
+      "01:10:20",
+      "Windows 4625",
+      "user=ana src=203.0.113.18 status=bad_password"
+    ],
+    [
+      "01:11:21",
+      "Windows 4624",
+      "user=svc-sync type=5 src=local"
+    ],
+    [
+      "01:12:22",
+      "Windows 4624",
+      "user=ana type=10 src=203.0.113.18 session=84"
+    ],
+    [
+      "01:13:23",
+      "Firewall",
+      "VPN-01 → 10.1.1.2 DNS 92 B"
+    ],
+    [
+      "01:14:24",
+      "Help desk",
+      "Ana denies opening remote session 84. No approved maintenance."
+    ]
+  ],
+  "evidence": [
+    2,
+    4
+  ],
+  "technique": "T1078",
+  "label": "Valid Accounts",
+  "question": "Which IP opened the disputed session?",
+  "answer": "203.0.113.18",
+  "actions": [
+    "Close as a typo",
+    "Revoke session 84 and initiate account recovery",
+    "Disable all VPN users"
+  ],
+  "correct": 1,
+  "explanation": "The failed attempt provides context. The successful remote session and Ana’s denial establish the disputed access.",
+  "interview": [
+    "Why is a 4625 alone insufficient?",
+    "It records a failure. Look for a matching success, session context and confirmation from the account owner."
+  ],
+  "flows": [
+    {
+      "event": 0,
+      "peer": "203.0.113.18",
+      "protocol": "RDP",
+      "sent": 1200,
+      "received": 940
+    },
+    {
+      "event": 2,
+      "peer": "203.0.113.18",
+      "protocol": "RDP",
+      "sent": 52000,
+      "received": 24000
+    },
+    {
+      "event": 3,
+      "peer": "10.1.1.2",
+      "protocol": "DNS",
+      "sent": 92,
+      "received": 186
+    }
+  ]
+}

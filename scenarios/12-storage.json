@@ -1,0 +1,81 @@
+{
+  "id": "storage",
+  "name": "Restricted Object Reads",
+  "xp": 525,
+  "host": "STORE-01",
+  "difficulty": "Hard",
+  "brief": "Two service identities queried a restricted bucket. Identify the unauthorized successful reader. Map collection, not subsequent transfer.",
+  "events": [
+    [
+      "12:10:22",
+      "Policy",
+      "legal-archive restricted to legal-bot. No exceptions"
+    ],
+    [
+      "12:11:22",
+      "Cloud audit",
+      "sync-bot LIST legal-archive 200"
+    ],
+    [
+      "12:12:22",
+      "Cloud audit",
+      "sync-bot GET sealed.pdf 403"
+    ],
+    [
+      "12:13:22",
+      "Cloud audit",
+      "build-bot GET legal-archive/sealed.pdf 200 request=G5"
+    ],
+    [
+      "12:14:22",
+      "Cloud audit",
+      "legal-bot GET legal-archive/bundle.zip 200 request=G6"
+    ],
+    [
+      "12:15:22",
+      "Gateway",
+      "G6 440 MB sent to 192.0.2.1"
+    ],
+    [
+      "12:16:22",
+      "Gateway",
+      "G5 2 MB sent to 192.0.2.36"
+    ]
+  ],
+  "flows": [
+    {
+      "event": 5,
+      "peer": "192.0.2.1",
+      "protocol": "HTTPS",
+      "sent": 440000000,
+      "received": 980
+    },
+    {
+      "event": 6,
+      "peer": "192.0.2.36",
+      "protocol": "HTTPS",
+      "sent": 2000000,
+      "received": 620
+    }
+  ],
+  "evidence": [
+    0,
+    3,
+    6
+  ],
+  "technique": "T1530",
+  "label": "Data from Cloud Storage",
+  "question": "Which unauthorized identity downloaded restricted content?",
+  "answer": "build-bot",
+  "actions": [
+    "Block legal-bot for high volume",
+    "Treat every LIST as a completed download",
+    "Restrict build-bot access, preserve object logs and scope reads"
+  ],
+  "correct": 2,
+  "explanation": "G5 joins the unauthorized successful object read to delivered bytes. The larger G6 read belongs to the approved bot.",
+  "interview": [
+    "How do you establish object exposure?",
+    "Separate metadata access and failed requests from successful content reads. Confirm bytes, identity and object classification."
+  ]
+}

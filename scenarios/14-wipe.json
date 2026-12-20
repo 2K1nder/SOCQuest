@@ -1,0 +1,75 @@
+{
+  "id": "wipe",
+  "name": "Destructive Storage Activity",
+  "xp": 800,
+  "host": "VAULT-09",
+  "difficulty": "Hard",
+  "brief": "A cleanup job coincides with loss of production records. Determine which operation destroyed the data.",
+  "events": [
+    [
+      "14:10:22",
+      "Change desk",
+      "CL-9 permits expired test objects only"
+    ],
+    [
+      "14:11:22",
+      "Storage",
+      "job=J11 purged test expired objects"
+    ],
+    [
+      "14:12:22",
+      "Storage",
+      "job=J38 requested production purge status=denied"
+    ],
+    [
+      "14:13:22",
+      "Storage",
+      "job=J41 production overwrite completed actor=svc-old"
+    ],
+    [
+      "14:14:22",
+      "Gateway",
+      "J41 request from 198.51.100.8"
+    ],
+    [
+      "14:15:22",
+      "Integrity",
+      "J41 affected 823 production records. Contents zeroed, unreadable"
+    ],
+    [
+      "14:16:22",
+      "Incident desk",
+      "owner confirms J41 unauthorized. Clean offline copy exists"
+    ]
+  ],
+  "flows": [
+    {
+      "event": 4,
+      "peer": "198.51.100.8",
+      "protocol": "HTTPS",
+      "sent": 1450,
+      "received": 14800
+    }
+  ],
+  "evidence": [
+    0,
+    3,
+    5,
+    6
+  ],
+  "technique": "T1485",
+  "label": "Data Destruction",
+  "question": "Which job caused confirmed destructive changes?",
+  "answer": "J41",
+  "actions": [
+    "Restore immediately into the active incident",
+    "Stop unauthorized writes, preserve evidence and verify isolated recovery copies",
+    "Treat the denied request as the only impact"
+  ],
+  "correct": 1,
+  "explanation": "The completed overwrite and integrity failure establish actual data loss. J38 was denied and J11 was approved.",
+  "interview": [
+    "How would you prioritize response to ongoing data destruction?",
+    "Stop further writes, protect independent backups, scope the damage and verify a controlled restore with the owner."
+  ]
+}

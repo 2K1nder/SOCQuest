@@ -1,0 +1,83 @@
+{
+  "id": "phish",
+  "name": "Phishing Investigation",
+  "difficulty": "Easy",
+  "xp": 150,
+  "host": "FIN-07",
+  "brief": "Finance reported an urgent benefits email. Establish which destination received a click and whether the message was authentic.",
+  "events": [
+    [
+      "02:10:20",
+      "Mail",
+      "from=hr@north.example DKIM=pass subject=Welcome"
+    ],
+    [
+      "02:11:21",
+      "Mail",
+      "id=M42 display=HR sender=pay@outside.example DMARC=fail link=benefits-check.example"
+    ],
+    [
+      "02:12:22",
+      "DNS",
+      "FIN-07 → intranet.example A 10.1.2.1"
+    ],
+    [
+      "02:13:23",
+      "Proxy",
+      "FIN-07 GET benefits-check.example/review ref=M42 200 12 KB"
+    ],
+    [
+      "02:14:24",
+      "Sandbox",
+      "M42 landing page impersonates corporate sign-in"
+    ],
+    [
+      "02:15:25",
+      "Proxy",
+      "FIN-07 GET intranet.example 200 4 KB"
+    ]
+  ],
+  "evidence": [
+    1,
+    3,
+    4
+  ],
+  "technique": "T1566.002",
+  "label": "Spearphishing Link",
+  "question": "What hostname hosted the impersonation page?",
+  "answer": "benefits-check.example",
+  "actions": [
+    "Quarantine M42, block the link and check affected users",
+    "Close because HTTP returned 200",
+    "Reimage the entire department"
+  ],
+  "correct": 0,
+  "explanation": "The mail, click and sandbox verdict share M42. A page load does not establish credential submission.",
+  "interview": [
+    "How would you scope a phishing incident?",
+    "Search for related messages, identify recipients and clicks, then check identity logs for unusual sessions."
+  ],
+  "flows": [
+    {
+      "event": 2,
+      "peer": "10.1.1.2",
+      "protocol": "DNS",
+      "sent": 82,
+      "received": 140
+    },
+    {
+      "event": 3,
+      "peer": "benefits-check.example",
+      "protocol": "HTTPS",
+      "sent": 842,
+      "received": 12000
+    },
+    {
+      "event": 5,
+      "peer": "intranet.example",
+      "protocol": "HTTPS",
+      "sent": 524,
+      "received": 4000
+    }
+  ]
+}

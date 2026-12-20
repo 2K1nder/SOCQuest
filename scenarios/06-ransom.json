@@ -1,0 +1,82 @@
+{
+  "id": "ransom",
+  "name": "Ransomware Investigation",
+  "difficulty": "Hard",
+  "xp": 750,
+  "host": "WS-41",
+  "brief": "Several users cannot read documents. Identify the process responsible for encryption and map the impact stage.",
+  "events": [
+    [
+      "06:10:20",
+      "Sysmon 1",
+      "backup.exe PID=72 signed schedule=nightly"
+    ],
+    [
+      "06:11:21",
+      "Sysmon 1",
+      "syncsvc.exe PID=816 path=UserTemp"
+    ],
+    [
+      "06:12:22",
+      "Sysmon 11",
+      "PID=816 created READ_ME.txt payment demand"
+    ],
+    [
+      "06:13:23",
+      "Sysmon 3",
+      "PID=72 → 10.1.1.8:443 backup"
+    ],
+    [
+      "06:14:24",
+      "EDR",
+      "PID=816 rewrote 1240 documents to .locked within 40s"
+    ],
+    [
+      "06:15:25",
+      "File audit",
+      "WS-41 verification confirms encrypted document contents PID=816"
+    ],
+    [
+      "06:16:26",
+      "Windows 4624",
+      "svc-monitor type=5"
+    ]
+  ],
+  "evidence": [
+    1,
+    2,
+    4,
+    5
+  ],
+  "technique": "T1486",
+  "label": "Data Encrypted for Impact",
+  "question": "Which executable performed the destructive writes?",
+  "answer": "syncsvc.exe",
+  "actions": [
+    "Reconnect all shares",
+    "Restore over affected files immediately",
+    "Isolate WS-41, protect backups and activate incident response"
+  ],
+  "correct": 2,
+  "explanation": "The process record, demand note, bulk rewrites and content verification tie PID 816 to the impact. Scope other machines before recovery.",
+  "interview": [
+    "How would you define recovery criteria?",
+    "Confirm containment, validate a clean restore point, test integrity and monitor staged reconnection."
+  ],
+  "flows": [
+    {
+      "event": 3,
+      "peer": "10.1.1.8",
+      "protocol": "HTTPS",
+      "sent": 560000000,
+      "received": 4600
+    },
+    {
+      "event": 5,
+      "peer": "FS-03",
+      "protocol": "SMB",
+      "sent": 122000000,
+      "received": 110000000
+    }
+  ]
+}

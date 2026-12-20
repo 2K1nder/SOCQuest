@@ -1,0 +1,69 @@
+{
+  "id": "forward",
+  "name": "Mailbox Rule Abuse",
+  "xp": 175,
+  "host": "MAIL-02",
+  "difficulty": "Easy",
+  "brief": "Finance receives fewer invoices. Trace the forwarding rule that breaks outbound mail policy.",
+  "events": [
+    [
+      "08:10:22",
+      "Policy",
+      "External forwarding prohibited for Finance"
+    ],
+    [
+      "08:11:22",
+      "Mail audit",
+      "rule R1 owner=ira move newsletters to Archive"
+    ],
+    [
+      "08:12:22",
+      "Mail audit",
+      "rule R8 owner=ira forward invoices to audit@drop.example"
+    ],
+    [
+      "08:13:22",
+      "Mail trace",
+      "invoice 741 forwarded via R8 to audit@drop.example delivered"
+    ],
+    [
+      "08:14:22",
+      "Mail trace",
+      "newsletter archived by R1"
+    ],
+    [
+      "08:15:22",
+      "Identity",
+      "ira phone login known device"
+    ]
+  ],
+  "flows": [
+    {
+      "event": 3,
+      "peer": "drop.example",
+      "protocol": "SMTP",
+      "sent": 214000,
+      "received": 2048
+    }
+  ],
+  "evidence": [
+    0,
+    2,
+    3
+  ],
+  "technique": "T1114.003",
+  "label": "Email Forwarding Rule",
+  "question": "Which external mailbox received the invoice?",
+  "answer": "audit@drop.example",
+  "actions": [
+    "Delete the entire mailbox",
+    "Preserve R8, disable it and review access and forwarded mail",
+    "Mark as a newsletter"
+  ],
+  "correct": 1,
+  "explanation": "R8 sent a real invoice outside the organization. R1 only moved newsletters internally.",
+  "interview": [
+    "What is the difference between configuration and impact?",
+    "A rule defines possible behavior. Delivery records establish which messages actually left."
+  ]
+}

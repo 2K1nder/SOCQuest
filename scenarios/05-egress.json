@@ -1,0 +1,96 @@
+{
+  "id": "egress",
+  "name": "Data Exfiltration",
+  "difficulty": "Hard",
+  "xp": 500,
+  "host": "RND-14",
+  "brief": "A large outbound transfer overlaps with a scheduled backup. Trace the sensitive archive to an unauthorized cloud tenant. Map the transfer step.",
+  "events": [
+    [
+      "05:10:20",
+      "Sysmon 11",
+      "PID=336 created designs.zip 824 MB"
+    ],
+    [
+      "05:11:21",
+      "Proxy",
+      "backup.exe → vault.example PUT 4.8 GB approved"
+    ],
+    [
+      "05:12:22",
+      "DLP",
+      "designs.zip classified restricted fingerprint=F91"
+    ],
+    [
+      "05:13:23",
+      "DNS",
+      "drop.example A 192.0.2.74"
+    ],
+    [
+      "05:14:24",
+      "Proxy",
+      "RND-14 → drop.example POST out=824 MB 201 tenant=personal file=designs.zip"
+    ],
+    [
+      "05:15:25",
+      "Cloud audit",
+      "drop.example object saved fingerprint=F91 personal tenant prohibited"
+    ],
+    [
+      "05:16:26",
+      "Firewall",
+      "RND-14 ← updates.example 940 MB inbound"
+    ]
+  ],
+  "evidence": [
+    0,
+    2,
+    4,
+    5
+  ],
+  "technique": "T1567.002",
+  "label": "Exfiltration to Cloud Storage",
+  "question": "Which cloud hostname received the restricted file?",
+  "answer": "drop.example",
+  "actions": [
+    "Block unauthorized uploads and preserve cloud audit records",
+    "Disable the backup",
+    "Close as patch traffic"
+  ],
+  "correct": 0,
+  "explanation": "The archive name, classification, outbound request and saved fingerprint connect the data to personal storage. The largest flow was authorized.",
+  "interview": [
+    "Why is volume alone unreliable for detecting exfiltration?",
+    "Backups can dominate byte counts. Inspect direction, approved destinations, classification and upload results."
+  ],
+  "flows": [
+    {
+      "event": 1,
+      "peer": "vault.example",
+      "protocol": "HTTPS",
+      "sent": 4800000000,
+      "received": 124000
+    },
+    {
+      "event": 3,
+      "peer": "10.1.1.2",
+      "protocol": "DNS",
+      "sent": 74,
+      "received": 132
+    },
+    {
+      "event": 4,
+      "peer": "drop.example",
+      "protocol": "HTTPS",
+      "sent": 824000000,
+      "received": 64000
+    },
+    {
+      "event": 6,
+      "peer": "updates.example",
+      "protocol": "HTTPS",
+      "sent": 18600,
+      "received": 940000000
+    }
+  ]
+}

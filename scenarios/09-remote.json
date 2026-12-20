@@ -1,0 +1,77 @@
+{
+  "id": "remote",
+  "name": "Unexpected Remote Support",
+  "xp": 275,
+  "host": "LAB-12",
+  "difficulty": "Medium",
+  "brief": "A support session started while the user was away. Distinguish an approved support client from a second tool.",
+  "events": [
+    [
+      "09:10:22",
+      "Service desk",
+      "ticket 319 covers AssistPro only. No other support authorized"
+    ],
+    [
+      "09:11:22",
+      "Sysmon 1",
+      "AssistPro.exe PID=106"
+    ],
+    [
+      "09:12:22",
+      "Sysmon 3",
+      "PID=106 → help.example:443"
+    ],
+    [
+      "09:13:22",
+      "Sysmon 1",
+      "QuickView.exe PID=312"
+    ],
+    [
+      "09:14:22",
+      "Sysmon 3",
+      "PID=312 → relay.example:443"
+    ],
+    [
+      "09:15:22",
+      "EDR",
+      "PID=312 remote control session established via relay.example"
+    ]
+  ],
+  "flows": [
+    {
+      "event": 2,
+      "peer": "help.example",
+      "protocol": "HTTPS",
+      "sent": 18000,
+      "received": 9000
+    },
+    {
+      "event": 4,
+      "peer": "relay.example",
+      "protocol": "HTTPS",
+      "sent": 4000000,
+      "received": 182000
+    }
+  ],
+  "evidence": [
+    0,
+    3,
+    4,
+    5
+  ],
+  "technique": "T1219.002",
+  "label": "Remote Desktop Software",
+  "question": "Which process hosted unapproved control?",
+  "answer": "QuickView.exe",
+  "actions": [
+    "Trust every support tool",
+    "Block the ticketed client only",
+    "Terminate unapproved control, contain the endpoint and preserve the session log"
+  ],
+  "correct": 2,
+  "explanation": "The unapproved process has both a relay connection and an active control record. The ticket covers only AssistPro.",
+  "interview": [
+    "Does a relay connection alone prove interactive control?",
+    "No. Check the application session state, operator identity and access records."
+  ]
+}

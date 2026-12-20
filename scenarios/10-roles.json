@@ -1,0 +1,69 @@
+{
+  "id": "roles",
+  "name": "Cloud Privilege Drift",
+  "xp": 325,
+  "host": "IAM-EU",
+  "difficulty": "Medium",
+  "brief": "Review production access granted during a staging deployment. Identify the principal that received an unauthorized cloud role.",
+  "events": [
+    [
+      "10:10:22",
+      "Change desk",
+      "DEP-8 permits staging Reader for deploy-bot only"
+    ],
+    [
+      "10:11:22",
+      "Cloud IAM",
+      "grant Reader to deploy-bot scope=staging"
+    ],
+    [
+      "10:12:22",
+      "Cloud IAM",
+      "grant Owner to build-bot scope=prod request=Q81"
+    ],
+    [
+      "10:13:22",
+      "Cloud audit",
+      "Q81 role assignment committed principal=build-bot"
+    ],
+    [
+      "10:14:22",
+      "Network",
+      "admin portal request Q81 via 192.0.2.36"
+    ],
+    [
+      "10:15:22",
+      "IAM",
+      "deploy-bot Owner simulation denied"
+    ]
+  ],
+  "flows": [
+    {
+      "event": 4,
+      "peer": "192.0.2.36",
+      "protocol": "HTTPS",
+      "sent": 1380,
+      "received": 1402
+    }
+  ],
+  "evidence": [
+    0,
+    2,
+    3
+  ],
+  "technique": "T1098.003",
+  "label": "Additional Cloud Roles",
+  "question": "Which principal received production Owner?",
+  "answer": "build-bot",
+  "actions": [
+    "Remove the unauthorized grant and audit the granting identity",
+    "Remove the staging Reader grant",
+    "Approve all changes under DEP-8"
+  ],
+  "correct": 0,
+  "explanation": "The committed production grant differs from the approved principal, scope and role. A denied simulation did not change access.",
+  "interview": [
+    "Which attributes determine the impact of a role grant?",
+    "Check effective permissions, inherited scope, principal type, grant lifetime and subsequent actions."
+  ]
+}
